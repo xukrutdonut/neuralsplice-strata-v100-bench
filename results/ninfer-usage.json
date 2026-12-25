@@ -1,0 +1,10 @@
+{
+  "base": "http://127.0.0.1:8090",
+  "model": "qwen4-35b-a3b",
+  "nota": "mismos 3 prompts y max_tokens=256 via /v1/chat/completions non-stream; NInfer con MTP propio",
+  "usage_non_stream_256": [
+    {"prompt": "prosa", "completion_tokens": 85, "wall_s": 0.86, "tok_s": 98.4, "finish": "stop", "timings_decode_tps": 100.2, "timings_prefill_tps": 292.3},
+    {"prompt": "predecible", "completion_tokens": 256, "wall_s": 1.23, "tok_s": 207.7, "finish": "length", "timings_decode_tps": 211.3, "timings_prefill_tps": 289.0},
+    {"prompt": "codigo", "completion_tokens": 256, "wall_s": 1.64, "tok_s": 156.6, "finish": "length", "timings_decode_tps": 158.3, "timings_prefill_tps": 302.2}
+  ]
+}

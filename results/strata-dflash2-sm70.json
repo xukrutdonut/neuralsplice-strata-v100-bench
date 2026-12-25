@@ -1,0 +1,16 @@
+{
+  "ronda": 2,
+  "cambios": "Strata pinned 5a08db6 + backport PR #9752 (sm_70 DFlash2, volta_group_step, defaults L2) + gate df2 a sm_70; pack DFlash2 DF2P creado con terminal/tools/dflash2_pack.py desde RadixArk/Qwen4-35B-A3B-Dflash2 (81 tensores, 222.7 MB); env STRATA_BW_Q4_CUBLASLT=1 STRATA_Q4_TC_MODE=4 STRATA_Q4_MOE_TC_MODE=4",
+  "prefill_env": [
+    {"mult": 10, "prompt_tokens": 692, "ttft_s": 0.870, "prefill_tok_s": 795.8, "sin_env_ronda1_tok_s": 645.8},
+    {"mult": 30, "prompt_tokens": 2012, "ttft_s": 2.369, "prefill_tok_s": 849.3, "sin_env_ronda1_tok_s": 688.2}
+  ],
+  "usage_non_stream_256": [
+    {"prompt": "prosa", "completion_tokens": 256, "wall_s": 3.18, "tok_s": 80.4, "spec_offered": 191, "spec_accepted": 62, "accept_rate": 0.325},
+    {"prompt": "predecible", "completion_tokens": 256, "wall_s": 1.54, "tok_s": 165.8, "spec_offered": 253, "spec_accepted": 214, "accept_rate": 0.846},
+    {"prompt": "codigo", "completion_tokens": 256, "wall_s": 3.25, "tok_s": 78.9, "spec_offered": 63, "spec_accepted": 9, "accept_rate": 0.143}
+  ],
+  "stats_prosa_streaming": {"requests": 3, "completion_tokens": 384, "decode_tok_s": 83.64, "spec_offered": 650, "spec_accepted": 230, "accept_rate": 0.3538},
+  "modo": "managed-decode, engine strata, spec_decode_active=true, acceleration=true",
+  "worker": "ls-worker-strata-q4 con --draft-spec draft-dflash2 --draft-model qwen4-dflash2.q4_0-selq4.pack"
+}

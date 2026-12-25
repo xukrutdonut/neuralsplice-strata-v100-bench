@@ -56,12 +56,50 @@ Strata: `prompt_tokens` de `/v1/splice/stats` ÷ TTFT; ninfer: `timings.prompt_p
 - Strata sin draft da 84 tok/s estable en esta prueba.
 - El factory trial de NeuralSplice elige el arm gestionado; aquí se midió el door directamente.
 
+## Ronda 2: backport de PR #9752 → DFlash2 en V100 (sm_70) y prefill con cublasLt (25-dic)
+
+Encontrado en GitHub: **Niko1221/Strata PR #9752** (`[Engine] Fix q4lite S2_K Tensor Core
+MoE dispatch and Volta sm_70 WMMA/L2/DFlash2 paths`, mergeado 22-dic). El gate
+`q4_dflash2: requires NVIDIA sm_75` era conservador: *"All kernels in `q4_dflash2_bw.cu`
+compile and execute cleanly on sm_70 (`__dp4a` is sm_61+)"*. El checkout fijado `5a08db6`
+(13-dic) es anterior al merge; aplicado el diff de #9752 sobre él (dos hunks chocaban con
+`strata-q4-sm86-win-exact.patch`; resueltos a mano), el gate de `Q4Dflash2::load` y `df2_on`
+relajado a `sm_70+`, y el pack DF2P generado con `terminal/tools/dflash2_pack.py` desde
+`RadixArk/Qwen4-35B-A3B-Dflash2` (`qwen4-dflash2.q4_0-selq4.pack`, 81 tensores, 222,7 MB).
+El diff completo aplicado está en `results/strata-sm70-backport.diff`.
+
+Arranque verificado: `splice up … --draft-spec draft-dflash2 --draft-model
+/models/qwen4-dflash2.q4_0-selq4.pack` → `managed-decode`, `spec_decode_active=true`,
+`splice /stats` con `spec.offered>0` y `accepted` (p. ej. 650 ofrecidos, 230 aceptados en
+prosa = 35,4 %).
+
+Decode (mismos 3 prompts, `max_tokens=256`, non-stream, tok/s = completion_tokens/wall):
+
+| Prompt | NInfer `:8090` (MTP) | Strata+DFlash2 `:18094` (sm_70) | Aceptación DFlash2 |
+|---|---:|---:|---:|
+| prosa | **98,4 tok/s** | 80,4 tok/s | 32,5 % |
+| predecible (números 1-80) | **207,7 tok/s** | 165,8 tok/s | 84,6 % |
+| código (fibonacci) | **156,6 tok/s** | 78,9 tok/s | 14,3 % |
+
+Prefill con los opt-in de Volta de #9752 (`STRATA_BW_Q4_CUBLASLT=1 STRATA_Q4_TC_MODE=4
+STRATA_Q4_MOE_TC_MODE=4`): 796 tok/s (692 tok) y 849 tok/s (2012 tok), frente a 646 y 688
+sin ellos — pero NInfer sigue ~2,3× por encima (1998 / 1942 tok/s).
+
+**Conclusión ronda 2**: el especulador DFlash2 **sí se puede usar con Strata en V100** con
+el backport de #9752 (hasta 84,6 % de aceptación y 166 tok/s en texto predecible), pero en
+esta máquina NInfer sigue ganando en los tres perfiles de prompt y en prefill, así que se
+mantiene NInfer en producción; la vía V100 + Strata queda documentada y reproducible.
+
 ## Límites encontrados (importantes)
 
-1. **Sin especulación en Volta**: `Qwen4-35B-A3B-MTP.strata` (drafter DFlash2) falla en el worker
-   con `q4_dflash2: requires NVIDIA sm_75 or newer ... device is sm_70`, así que
-   `spec_decode_active` sí pero `spec.offered=0` / `drafted=0`. La aceleración real de NeuralSplice
-   (draft+verify) requiere Turing (sm_75) o superior.
+1. ~~**Sin especulación en Volta**~~: con el pin `5a08db6` original `Qwen4-35B-A3B-MTP.strata`
+   (drafter) falla con `q4_dflash2: requires NVIDIA sm_75 or newer ... device is sm_70`. Es
+   una puerta conservadora: el backport de PR #9752 la levanta y DFlash2 corre en sm_70
+   (ver Ronda 2; el `MTP.strata` del repo de Strata es un pack `STRATA` con cabeza MTP, no un
+   DF2P; para q4lite se necesita el `.pack` DF2P generado con `dflash2_pack.py`). La
+   aceleración real de NeuralSplice (draft+verify) requiere Turing (sm_75) o superior según
+   la documentación, pero en V100 funciona con el parche y da hasta 166 tok/s en texto
+   predecible.
 2. **PLE sin lock**: `RLIMIT_MEMLOCK=0` → el worker avisa de que la tabla PLE (10,7 GiB) no queda
    fijada en RAM (hasta ~6 % más lento en decode; en systemd `LimitMEMLOCK=infinity` o
    `ulimit -l unlimited`).
@@ -73,10 +111,12 @@ Strata: `prompt_tokens` de `/v1/splice/stats` ÷ TTFT; ninfer: `timings.prompt_p
 ## Conclusión
 
 Con V100 (sm_70) NeuralSplice+Strata **funciona** como decode gestionado (más rápido en decode
-de prosa: 84 vs 57 tok/s) pero **no puede activar la especulación** (drafter DFlash2 exige sm_75)
-y su **prefill es ~2,9× más lento** que NInfer. Veredicto: mantener NInfer como motor de
-producción de `qwen4-35b-a3b`; NeuralSplice queda como compositor/enrutador (y candidato real
-de aceleración en GPU Turing o superior con el draft MTP).
+de prosa: 84 vs 57 tok/s con la config de la ronda 1) y, con el backport de PR #9752, el
+**especulador DFlash2 también corre en sm_70** (aceptación 35 % prosa / 85 % predecible; 166
+tok/s en predecible). Aun así NInfer (MTP propio + prefill cublas) sigue siendo mejor en los
+tres prompts y ~2,3× más rápido en prefill, así que se mantiene NInfer como motor de
+producción de `qwen4-35b-a3b`; NeuralSplice queda como compositor/enrutador y la vía
+V100+Strata+DFlash2 documentada y reproducible en este repo.
 
 ## Ficheros
 
