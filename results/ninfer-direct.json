@@ -1,0 +1,14 @@
+{
+  "base": "http://127.0.0.1:8090",
+  "model": "qwen4-35b-a3b",
+  "decode": {"ttft_s": 0.025, "total_s": 0.78, "chunks": 43, "decode_tok_s": 57.3, "end_to_end_tok_s": 55.4},
+  "prefill_stream_estimate": [
+    {"mult": 10, "prompt_tokens_est": 521, "ttft_s": 0.402, "prefill_tok_s_est": 1296.1},
+    {"mult": 30, "prompt_tokens_est": 1487, "ttft_s": 1.063, "prefill_tok_s_est": 1399.3}
+  ],
+  "completions_timings_short": {"prompt_n": 17, "prompt_per_second": 218.07, "predicted_n": 32, "predicted_per_second": 104.58}
+, "prefill_native": [
+    {"mult": 10, "prompt_n": 670, "prompt_per_second": 1997.98, "prompt_ms": 335.34},
+    {"mult": 30, "prompt_n": 1990, "prompt_per_second": 1941.73, "prompt_ms": 1024.86}
+  ]
+}

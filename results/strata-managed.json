@@ -1,0 +1,16 @@
+{
+  "base": "http://127.0.0.1:18094",
+  "model": "Qwen4-35B-A3B-Balanced",
+  "decode": {"ttft_s": 0.002, "total_s": 3.02, "chunks": 255, "decode_tok_s": 84.4, "end_to_end_tok_s": 84.3},
+  "prefill": [
+    {"mult": 10, "prompt_tokens": 692, "ttft_s": 1.071, "prefill_tok_s": 645.8},
+    {"mult": 30, "prompt_tokens": 2012, "ttft_s": 2.924, "prefill_tok_s": 688.2}
+  ],
+  "completions_timings": null,
+  "stats_at_end": {
+    "mode": "managed-decode", "engine": "strata", "spec_decode_active": true, "acceleration": true,
+    "requests": 3, "completion_tokens": 384, "decode_tok_s": 79.34,
+    "spec": {"offered": 0, "accepted": 0, "accept_rate": 0.0},
+    "managed": {"rounds": 381, "drafted": 0, "verify_rows": 381}
+  }
+}

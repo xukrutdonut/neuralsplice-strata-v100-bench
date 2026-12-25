@@ -1,0 +1,9 @@
+ls-worker-strata-q4: loaded 248077 inline pieces from /models/tokenizer/tokenizer.json
+ls-worker-strata-q4: kv_format=fp16 elastic_kv_full=0.16 GiB reserve=0.00 GiB
+ls-worker-strata-q4: experts 10240 VRAM (18.20 GiB), 0 host (0.00 GiB), bw=0 exact=0
+strata: the PLE table (10.7 GiB) was not locked in RAM: this program may lock only 0.0 GiB (RLIMIT_MEMLOCK). It still works, with the table's pages faulted in but reclaimable; the lock was measured up to 6% faster in decode (#4671). In a systemd service set LimitMEMLOCK=infinity, elsewhere run `ulimit -l unlimited`
+ls-worker-strata-q4: PLE table mapped+faulted in RAM (10.73 GiB)
+ls-worker-strata-q4: dflash2 load: q4_dflash2: requires NVIDIA sm_75 or newer (Turing / RTX 20 series or newer); device is sm_70
+q4lite tier: slab size classes (bytes: on the card / all): 1392640: 2400 / 2400; 1785856: 4320 / 4320; 2179072: 1120 / 1120; 2441216: 1680 / 1680; 2703360: 720 / 720;
+q4lite tier: every expert is in VRAM or pinned RAM, nothing is read from the drive (RAM budget 83588 MiB)
+q4lite tier: 18640 of 18640 MiB of experts on the card (100.0 % of the experts), the rest in pinned RAM; floor 4000 MiB, 9.2 s
